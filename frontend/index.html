@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13372c">
+  <meta name="description" content="Discover campus volunteering opportunities and manage your applications.">
+  <title>Voluntr — Campus Volunteer Board</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#discover" aria-label="Voluntr home"><span class="brand-icon" aria-hidden="true">✳</span><span>voluntr<span class="brand-dot">.</span></span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#discover" data-nav="discover" aria-current="page">Explore</a>
+        <a href="#dashboard" data-nav="dashboard" class="hidden">My dashboard</a>
+      </nav>
+      <div class="header-account">
+        <span id="user-label" class="user-label hidden"></span>
+        <button id="open-auth" class="btn btn-outline btn-small" type="button">Log in / Sign up</button>
+        <button id="logout" class="btn btn-outline btn-small hidden" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-layout">
+        <div class="hero-copy"><span class="eyebrow"><span class="status-dot"></span> MAKE A DIFFERENCE ON CAMPUS</span>
+          <h1 id="hero-title">Small actions.<br><em>Lasting impact.</em></h1>
+          <p>Find volunteer opportunities that match your interests. Connect with local organizers and create something meaningful.</p>
+          <a class="btn btn-primary" href="#discover">Explore opportunities <span aria-hidden="true">↗</span></a>
+          <div class="hero-footnote">Built for students, powered by community.</div>
+        </div>
+        <div class="hero-graphic" aria-hidden="true"><div class="hero-graphic-ring ring-one"></div><div class="hero-graphic-ring ring-two"></div><div class="graphic-symbol">✳</div><div class="graphic-pill pill-top">Community first <span>♥</span></div><div class="graphic-pill pill-bottom">Your time matters <span>↗</span></div></div>
+      </div>
+    </section>
+
+    <section id="discover" class="section shell" aria-labelledby="opportunities-heading">
+      <div class="section-heading"><div><span class="eyebrow light">FIND YOUR NEXT STEP</span><h2 id="opportunities-heading">Opportunities for you</h2><p>Browse upcoming projects and find a cause worth joining.</p></div><span id="result-count" class="result-count" aria-live="polite"></span></div>
+      <form id="filter-form" class="filter-bar" role="search" aria-label="Filter volunteer opportunities">
+        <div class="field search-field"><label for="search-input">Search by keyword</label><input id="search-input" type="search" placeholder="Try: tutoring, cleanup…" autocomplete="off"></div>
+        <div class="field"><label for="category-filter">Category</label><input id="category-filter" type="text" placeholder="All categories" maxlength="100"></div>
+        <div class="field"><label for="location-filter">Location</label><input id="location-filter" type="text" placeholder="Any location" maxlength="200"></div>
+        <button class="btn btn-primary filter-button" type="submit">Search <span aria-hidden="true">→</span></button>
+        <button class="btn btn-text filter-reset" id="clear-filters" type="button">Clear filters</button>
+      </form>
+      <p id="list-status" class="status-line" role="status" aria-live="polite"></p>
+      <div id="opportunity-grid" class="opportunity-grid" aria-live="polite" aria-busy="false"></div>
+      <div class="list-footer"><button id="load-more" class="btn btn-outline hidden" type="button">Load more opportunities</button></div>
+    </section>
+
+    <section id="dashboard" class="section section-muted hidden" aria-labelledby="dashboard-heading">
+      <div class="shell"><div class="section-heading"><div><span class="eyebrow light">YOUR SPACE</span><h2 id="dashboard-heading">My dashboard</h2><p id="dashboard-intro">Manage your activities in one place.</p></div><button id="new-opportunity" type="button" class="btn btn-primary hidden">+ Create opportunity</button></div>
+        <p id="dashboard-status" class="status-line" role="status" aria-live="polite"></p>
+        <div id="dashboard-content"></div>
+      </div>
+    </section>
+
+    <section class="cta-strip"><div class="shell cta-inner"><div><span class="eyebrow">YOU BELONG HERE</span><h2>Good things happen<br>when we show up.</h2></div><a href="#discover" class="btn btn-light">Find your cause <span aria-hidden="true">↗</span></a></div></section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span class="brand footer-brand"><span class="brand-icon" aria-hidden="true">✳</span> voluntr<span class="brand-dot">.</span></span><span>Campus Volunteer Opportunity Board · CSS 225</span><a href="#main">Back to top ↑</a></div></footer>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title" class="modal"><div class="modal-top"><span class="eyebrow light">WELCOME TO VOLUNTR</span><button class="icon-button close-dialog" type="button" aria-label="Close dialog">×</button></div><h2 id="auth-title">Log in to continue</h2><p class="modal-sub">Sign in to manage your campus volunteering.</p>
+    <div class="tab-buttons" role="group" aria-label="Account action"><button id="tab-login" type="button" class="tab active" aria-pressed="true">Log in</button><button id="tab-register" type="button" class="tab" aria-pressed="false">Sign up</button></div>
+    <form id="auth-form"><div id="register-fields" class="hidden"><div class="field"><label for="auth-name">Your name</label><input id="auth-name" name="username" minlength="1" maxlength="50" autocomplete="name"></div><div class="field"><label for="auth-role">I'm joining as</label><select id="auth-role" name="role"><option value="student">Student / Volunteer</option><option value="organizer">Organizer</option></select></div></div><div class="field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></div><p id="auth-error" class="form-error" role="alert"></p><button id="auth-submit" class="btn btn-primary btn-full" type="submit">Log in</button></form>
+  </dialog>
+
+  <dialog id="details-dialog" aria-labelledby="details-title" class="modal modal-wide"><div class="modal-top"><span class="eyebrow light">OPPORTUNITY DETAILS</span><button class="icon-button close-dialog" type="button" aria-label="Close dialog">×</button></div><div id="details-content"></div></dialog>
+
+  <dialog id="editor-dialog" aria-labelledby="editor-title" class="modal"><div class="modal-top"><span class="eyebrow light">ORGANIZER TOOL</span><button class="icon-button close-dialog" type="button" aria-label="Close dialog">×</button></div><h2 id="editor-title">Create an opportunity</h2><p class="modal-sub">Help students discover how they can contribute.</p>
+    <form id="editor-form"><input id="edit-id" type="hidden"><div class="field"><label for="edit-title">Opportunity title <span aria-hidden="true">*</span></label><input id="edit-title" maxlength="200" required placeholder="e.g. Campus Garden Volunteers"></div><div class="field"><label for="edit-category">Category <span aria-hidden="true">*</span></label><input id="edit-category" maxlength="100" required placeholder="e.g. Environment"></div><div class="field"><label for="edit-location">Location <span aria-hidden="true">*</span></label><input id="edit-location" maxlength="200" required placeholder="e.g. SDU Campus"></div><div class="field"><label for="edit-description">Description <span aria-hidden="true">*</span></label><textarea id="edit-description" rows="5" required placeholder="What will volunteers do? What should they know?"></textarea></div><p id="editor-error" class="form-error" role="alert"></p><div class="form-actions"><button class="btn btn-outline close-dialog" type="button">Cancel</button><button id="save-opportunity" class="btn btn-primary" type="submit">Save opportunity</button></div></form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
