@@ -7,6 +7,7 @@
   <meta name="description" content="Discover campus volunteering opportunities and manage your applications.">
   <title>Voluntr — Campus Volunteer Board</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/api.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
@@ -50,13 +51,14 @@
       </form>
       <p id="list-status" class="status-line" role="status" aria-live="polite"></p>
       <div id="opportunity-grid" class="opportunity-grid" aria-live="polite" aria-busy="false"></div>
-      <div class="list-footer"><button id="load-more" class="btn btn-outline hidden" type="button">Load more opportunities</button></div>
+      <div class="list-footer"><button id="retry-list" class="btn btn-outline hidden" type="button">Retry</button><button id="load-more" class="btn btn-outline hidden" type="button">Load more opportunities</button></div>
     </section>
 
     <section id="dashboard" class="section section-muted hidden" aria-labelledby="dashboard-heading">
       <div class="shell"><div class="section-heading"><div><span class="eyebrow light">YOUR SPACE</span><h2 id="dashboard-heading">My dashboard</h2><p id="dashboard-intro">Manage your activities in one place.</p></div><button id="new-opportunity" type="button" class="btn btn-primary hidden">+ Create opportunity</button></div>
         <p id="dashboard-status" class="status-line" role="status" aria-live="polite"></p>
-        <div id="dashboard-content"></div>
+        <button id="retry-dashboard" class="btn btn-outline hidden" type="button">Retry dashboard</button>
+        <div id="dashboard-content" aria-busy="false"></div>
       </div>
     </section>
 
@@ -66,7 +68,7 @@
 
   <dialog id="auth-dialog" aria-labelledby="auth-title" class="modal"><div class="modal-top"><span class="eyebrow light">WELCOME TO VOLUNTR</span><button class="icon-button close-dialog" type="button" aria-label="Close dialog">×</button></div><h2 id="auth-title">Log in to continue</h2><p class="modal-sub">Sign in to manage your campus volunteering.</p>
     <div class="tab-buttons" role="group" aria-label="Account action"><button id="tab-login" type="button" class="tab active" aria-pressed="true">Log in</button><button id="tab-register" type="button" class="tab" aria-pressed="false">Sign up</button></div>
-    <form id="auth-form"><div id="register-fields" class="hidden"><div class="field"><label for="auth-name">Your name</label><input id="auth-name" name="username" minlength="1" maxlength="50" autocomplete="name"></div><div class="field"><label for="auth-role">I'm joining as</label><select id="auth-role" name="role"><option value="student">Student / Volunteer</option><option value="organizer">Organizer</option></select></div></div><div class="field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></div><p id="auth-error" class="form-error" role="alert"></p><button id="auth-submit" class="btn btn-primary btn-full" type="submit">Log in</button></form>
+    <form id="auth-form"><div id="register-fields" class="hidden"><div class="field"><label for="auth-name">Your name</label><input id="auth-name" name="username" minlength="1" maxlength="50" autocomplete="name"></div><div class="field"><label for="auth-role">I'm joining as</label><select id="auth-role" name="role"><option value="student">Student / Volunteer</option><option value="organizer">Organizer</option></select></div></div><div class="field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" maxlength="128" type="password" autocomplete="current-password" required placeholder="Enter your password"></div><p id="auth-error" class="form-error" role="alert"></p><button id="auth-submit" class="btn btn-primary btn-full" type="submit">Log in</button></form>
   </dialog>
 
   <dialog id="details-dialog" aria-labelledby="details-title" class="modal modal-wide"><div class="modal-top"><span class="eyebrow light">OPPORTUNITY DETAILS</span><button class="icon-button close-dialog" type="button" aria-label="Close dialog">×</button></div><div id="details-content"></div></dialog>

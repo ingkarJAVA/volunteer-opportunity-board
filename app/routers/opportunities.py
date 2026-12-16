@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -16,15 +16,25 @@ router = APIRouter(prefix="/opportunities", tags=["opportunities"])
 def list_opportunities(
     category: str | None = None,
     location: str | None = None,
+    keyword: str | None = None,
+    organizer_id: int | None = Query(default=None, ge=1),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    query = select(Opportunity).order_by(Opportunity.created_at.desc()).offset(skip).limit(limit)
+    query = select(Opportunity).order_by(Opportunity.created_at.desc(), Opportunity.id.desc()).offset(skip).limit(limit)
     if category:
         query = query.where(Opportunity.category.ilike(f"%{category.strip()}%"))
     if location:
         query = query.where(Opportunity.location.ilike(f"%{location.strip()}%"))
+    if keyword and keyword.strip():
+        pattern = f"%{keyword.strip()}%"
+        query = query.where(or_(Opportunity.title.ilike(pattern),
+                                Opportunity.description.ilike(pattern),
+                                Opportunity.category.ilike(pattern),
+                                Opportunity.location.ilike(pattern)))
+    if organizer_id is not None:
+        query = query.where(Opportunity.organizer_id == organizer_id)
     return db.scalars(query).all()
 
 
@@ -97,11 +107,17 @@ def apply_to_opportunity(
     db: Session = Depends(get_db),
     student: User = Depends(require_role(UserRole.STUDENT)),
 ):
-    opportunity = db.get(Opportunity, opportunity_id)
+    opportunity = db.scalar(select(Opportunity).where(Opportunity.id == opportunity_id).with_for_update())
     if opportunity is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Opportunity not found")
     if opportunity.organizer_id == student.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "You cannot apply to your own opportunity")
+    existing = db.scalar(select(Application.id).where(
+        Application.student_id == student.id,
+        Application.opportunity_id == opportunity.id,
+    ).limit(1))
+    if existing is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "You have already applied to this opportunity")
     application = Application(student_id=student.id, opportunity_id=opportunity.id)
     db.add(application)
     db.commit()

@@ -3,3 +3,9 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.history/
+.env.*
+!.env.example
+playwright-report/
+test-results/
+node_modules/

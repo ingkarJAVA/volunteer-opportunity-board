@@ -28,7 +28,7 @@ def decide_application(
     db: Session = Depends(get_db),
     organizer: User = Depends(require_role(UserRole.ORGANIZER)),
 ):
-    application = db.get(Application, application_id)
+    application = db.scalar(select(Application).where(Application.id == application_id).with_for_update())
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
     opportunity = db.get(Opportunity, application.opportunity_id)
