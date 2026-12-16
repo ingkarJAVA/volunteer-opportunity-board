@@ -52,10 +52,10 @@ def endpoint(db: Session = Depends(get_db)): ...
 - Validate text lengths in Pydantic to match the column sizes.
 
 ## Team decisions needed
-1. May a student apply to the same opportunity twice? Currently allowed.
+1. Duplicate applications are prohibited by the API using a locked opportunity row and a duplicate check inside the transaction. Direct database writes must respect the same rule.
 2. Deleting an opportunity with applications: currently blocked. Alternative: cascade.
 3. Should usernames be unique? Currently not.
-4. Email uniqueness is case-sensitive: the backend should lowercase emails.
+4. Email uniqueness is case-sensitive: the backend lowercases emails.
 
 ## Defence notes
 - **Model**: a Python class mapped to a table; an object is a row.

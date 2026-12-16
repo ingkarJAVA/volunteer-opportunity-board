@@ -5,22 +5,26 @@ import hashlib
 import hmac
 import json
 import os
-import secrets
 import time
 
 from fastapi import HTTPException, status
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError, InvalidHashError
 
-_ITERATIONS = 310_000
+_hasher = PasswordHasher()
 _TOKEN_TTL_SECONDS = 60 * 60
 
 
 def hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _ITERATIONS)
-    return f"pbkdf2_sha256${_ITERATIONS}${_b64(salt)}${_b64(digest)}"
-
+    return _hasher.hash(password)
 
 def verify_password(password: str, stored: str) -> bool:
+    if stored.startswith("$argon2"):
+        try:
+            return _hasher.verify(stored, password)
+        except (VerificationError, InvalidHashError):
+            return False
+    # Accept legacy PBKDF2 accounts; auth.login upgrades valid hashes.
     try:
         algorithm, iterations, salt, expected = stored.split("$")
         if algorithm != "pbkdf2_sha256":
@@ -55,13 +59,15 @@ def read_access_token(token: str) -> int:
     try:
         header, payload, signature = token.split(".")
         header_data = json.loads(_unb64(header))
-        if header_data.get("alg") != "HS256":
+        if not isinstance(header_data, dict) or header_data.get("alg") != "HS256":
             raise unauthorized
         message = f"{header}.{payload}".encode()
         expected = hmac.new(_secret_key(), message, hashlib.sha256).digest()
         if not hmac.compare_digest(expected, _unb64(signature)):
             raise unauthorized
         claims = json.loads(_unb64(payload))
+        if not isinstance(claims, dict):
+            raise unauthorized
         user_id = int(claims["sub"])
         if int(claims["exp"]) <= int(time.time()):
             raise unauthorized
@@ -74,7 +80,7 @@ def read_access_token(token: str) -> int:
 
 def _secret_key() -> bytes:
     value = os.getenv("SECRET_KEY")
-    if not value or value == "change-me-in-production":
+    if not value or value in {"change-me-in-production", "replace-with-a-long-random-private-value"}:
         raise RuntimeError("Set a private SECRET_KEY in .env before starting the API")
     return value.encode()
 
